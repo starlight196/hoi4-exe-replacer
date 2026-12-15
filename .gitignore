@@ -1,0 +1,28 @@
+# 游戏文件 / 厂家的 exe、dll 一律不提交
+*.exe
+*.dll
+*.pdb
+*.ilk
+
+# 构建产物
+bin/
+obj/
+build/
+dist/
+out/
+target/
+*.o
+*.obj
+*.pyc
+__pycache__/
+
+# 依赖
+node_modules/
+
+# IDE / 系统文件
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini
