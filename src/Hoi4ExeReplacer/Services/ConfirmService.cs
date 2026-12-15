@@ -21,7 +21,7 @@ public interface IConfirmService
 }
 
 /// <summary>
-/// 显示应用内深色风格的确认弹窗。
+/// 显示应用内确认弹窗（跟随当前主题）。
 /// </summary>
 public sealed class ConfirmService : IConfirmService
 {

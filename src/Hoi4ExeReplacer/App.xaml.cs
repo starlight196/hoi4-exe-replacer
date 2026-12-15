@@ -14,18 +14,20 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
 
+        var settings = new SettingsStore();
+        ThemeManager.Apply(settings.LoadTheme());
+
         // ============================================================
         // 替换源接入点
-        // 接入具体替换源时，实现 IReplacementSource 并在此赋值，例如：
-        //     ReplacementSourceProvider.Current = new MyReplacementSource();
-        // 未接入时保持默认的占位实现，界面可以正常检测游戏目录，
-        // 但「开始替换」按钮会保持禁用状态。
+        // 替换文件来源：GitHub 仓库 starlight196/HOI4 的最新 Release。
+        // 如需更换来源，实现 IReplacementSource 并在此赋值即可。
         // ============================================================
-        IReplacementSource replacementSource = ReplacementSourceProvider.Current;
+        IReplacementSource replacementSource = new GitHubReleaseReplacementSource();
+        ReplacementSourceProvider.Current = replacementSource;
 
         var viewModel = new MainViewModel(
             replacementSource,
-            new SettingsStore(),
+            settings,
             new FolderPicker(),
             new ConfirmService());
 

@@ -10,7 +10,18 @@ using Hoi4ExeReplacer.Services;
 namespace Hoi4ExeReplacer.ViewModels;
 
 /// <summary>
-/// 主界面视图模型：负责游戏目录定位、文件信息展示、替换/还原流程编排与日志。
+/// 侧边栏导航页面。
+/// </summary>
+public enum AppPage
+{
+    Status,
+    Files,
+    Logs,
+    About,
+}
+
+/// <summary>
+/// 主界面视图模型：负责游戏目录定位、文件信息展示、替换/还原流程编排、页面导航、主题切换与日志。
 /// </summary>
 public sealed class MainViewModel : ObservableObject
 {
@@ -36,6 +47,7 @@ public sealed class MainViewModel : ObservableObject
     private ReplacementPackage? _package;
     private bool _isSourceResolving;
     private ReplaceStage? _lastStage;
+    private AppPage _activePage = AppPage.Status;
 
     public MainViewModel(
         IReplacementSource source,
@@ -57,6 +69,11 @@ public sealed class MainViewModel : ObservableObject
         ClearLogsCommand = new RelayCommand(ClearLogs, () => Logs.Count > 0);
         CopyHashCommand = new RelayCommand(CopyHash, () => !string.IsNullOrEmpty(_snapshot?.ExeSha256));
         OpenRepoCommand = new RelayCommand(OpenRepository);
+        NavigateCommand = new RelayCommand<string>(Navigate);
+        ToggleThemeCommand = new RelayCommand(ToggleTheme);
+        SetThemeCommand = new RelayCommand<string>(SetThemeByKey);
+        RefreshSourceCommand = new AsyncRelayCommand(RefreshSourceAsync, () => !IsBusy && _source.IsConfigured && !_isSourceResolving);
+        OpenReleaseCommand = new RelayCommand(OpenReleasePage, () => HasReleaseUrl);
     }
 
     /// <summary>新增日志时触发（供视图滚动到底部）。</summary>
@@ -73,10 +90,51 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand ClearLogsCommand { get; }
     public RelayCommand CopyHashCommand { get; }
     public RelayCommand OpenRepoCommand { get; }
+    public RelayCommand<string> NavigateCommand { get; }
+    public RelayCommand ToggleThemeCommand { get; }
+    public RelayCommand<string> SetThemeCommand { get; }
+    public AsyncRelayCommand RefreshSourceCommand { get; }
+    public RelayCommand OpenReleaseCommand { get; }
+
+    // ================= 页面导航 =================
+
+    public AppPage ActivePage
+    {
+        get => _activePage;
+        private set
+        {
+            if (SetProperty(ref _activePage, value))
+            {
+                OnPropertyChanged(nameof(IsStatusPage));
+                OnPropertyChanged(nameof(IsFilesPage));
+                OnPropertyChanged(nameof(IsLogsPage));
+                OnPropertyChanged(nameof(IsAboutPage));
+            }
+        }
+    }
+
+    public bool IsStatusPage => _activePage == AppPage.Status;
+    public bool IsFilesPage => _activePage == AppPage.Files;
+    public bool IsLogsPage => _activePage == AppPage.Logs;
+    public bool IsAboutPage => _activePage == AppPage.About;
+
+    // ================= 主题 =================
+
+    public bool IsDarkTheme => ThemeManager.CurrentTheme == AppTheme.Dark;
+
+    public bool IsLightTheme => !IsDarkTheme;
+
+    public string ThemeToggleTooltip => IsDarkTheme ? "切换为浅色主题" : "切换为深色主题";
+
+    /// <summary>主题切换按钮显示的目标主题名称。</summary>
+    public string ThemeToggleText => IsDarkTheme ? "浅色" : "深色";
 
     // ================= 日志 =================
 
     public ObservableCollection<LogEntry> Logs { get; } = new();
+
+    /// <summary>仪表盘「最近日志」卡片显示的最新几条日志（按时间正序）。</summary>
+    public ObservableCollection<LogEntry> RecentLogs { get; } = new();
 
     public bool HasLogs => Logs.Count > 0;
 
@@ -147,11 +205,75 @@ public sealed class MainViewModel : ObservableObject
                 return _isSourceResolving ? "正在解析替换源…" : _source.Description;
             }
 
-            string version = string.IsNullOrWhiteSpace(_package.Version) ? "未知" : _package.Version;
-            string size = _package.Size > 0 ? FormatSize(_package.Size) : "大小未知";
-            return $"{_source.Description} 版本 {version} · {size}";
+            return _source.Description;
         }
     }
+
+    public bool HasSourcePackage => _package is not null;
+
+    public string SourceVersionText => string.IsNullOrWhiteSpace(_package?.Version) ? "—" : _package!.Version!;
+
+    public string SourceSizeText => _package is { Size: > 0 } p ? FormatSize(p.Size) : "—";
+
+    public string SourceSha256Full => _package?.Sha256 ?? string.Empty;
+
+    public string SourceSha256Short
+    {
+        get
+        {
+            string? hash = _package?.Sha256;
+            if (string.IsNullOrEmpty(hash))
+            {
+                return "—";
+            }
+
+            return hash.Length <= 20 ? hash : $"{hash[..12]}…{hash[^6..]}";
+        }
+    }
+
+    public string SourceReleaseUrl => _package?.ReleaseUrl ?? string.Empty;
+
+    public bool HasReleaseUrl => !string.IsNullOrEmpty(_package?.ReleaseUrl);
+
+    public string SourceNotes => _package?.Notes ?? string.Empty;
+
+    // ================= 替换流程步骤 =================
+
+    public bool StepLocateDone => HasGame && HasExe;
+
+    public bool StepSourceDone => _source.IsConfigured && _package is not null;
+
+    public bool StepReplaceDone => _snapshot?.State == GameState.Replaced;
+
+    public string StepLocateText => !HasGame
+        ? "等待定位游戏目录"
+        : (HasExe ? "已定位 hoi4.exe" : "目录中缺少 hoi4.exe");
+
+    public string StepSourceText
+    {
+        get
+        {
+            if (!_source.IsConfigured)
+            {
+                return "替换源尚未配置";
+            }
+
+            if (_package is not null)
+            {
+                return _package.DisplayName;
+            }
+
+            return _isSourceResolving ? "正在获取最新 Release…" : "等待解析替换源";
+        }
+    }
+
+    public string StepReplaceText => _snapshot?.State switch
+    {
+        GameState.Replaced => "已替换，可随时还原",
+        GameState.Original => CanReplace ? "环境就绪，可以开始替换" : "等待前两步就绪",
+        GameState.Missing => "等待找到 hoi4.exe",
+        _ => "等待前两步就绪",
+    };
 
     // ================= 文件信息 =================
 
@@ -225,6 +347,117 @@ public sealed class MainViewModel : ObservableObject
     public string BackupDetailText => _snapshot?.BackupExists == true
         ? $"hoi4.exe.bak · {FormatSize(_snapshot.BackupSize)}"
         : "未创建";
+
+    public bool HasBackup => _snapshot?.BackupExists == true;
+
+    // ================= 仪表盘 / 文件页展示文案 =================
+
+    public string ExeVersionChip
+    {
+        get
+        {
+            if (_snapshot is { ExeExists: true } && !string.IsNullOrWhiteSpace(_snapshot.ExeVersion))
+            {
+                return $"v{_snapshot.ExeVersion}";
+            }
+
+            return "hoi4.exe";
+        }
+    }
+
+    public string HeroSubtitle
+    {
+        get
+        {
+            if (!HasGame)
+            {
+                return "尚未定位游戏目录，点击右侧「自动检测」或手动选择目录。";
+            }
+
+            if (_snapshot is null)
+            {
+                return "正在读取游戏文件信息…";
+            }
+
+            if (!_snapshot.ExeExists)
+            {
+                return "已选择目录，但其中没有找到 hoi4.exe。";
+            }
+
+            string version = string.IsNullOrWhiteSpace(_snapshot.ExeVersion) ? "未知" : _snapshot.ExeVersion;
+            string modified = _snapshot.ExeLastWriteTime?.ToString("yyyy-MM-dd HH:mm") ?? "—";
+            return $"hoi4.exe · {FormatSize(_snapshot.ExeSize)} · 版本 {version} · 修改于 {modified}";
+        }
+    }
+
+    public string CurrentFileMeta => _snapshot switch
+    {
+        { ExeExists: true } s => $"hoi4.exe · {FormatSize(s.ExeSize)}",
+        { ExeExists: false } => "目录中缺少 hoi4.exe",
+        _ => "等待定位游戏目录",
+    };
+
+    public string BackupValueText => _snapshot?.BackupExists == true ? FormatSize(_snapshot.BackupSize) : "未创建";
+
+    public string BackupCardSub => _snapshot?.BackupExists == true ? "hoi4.exe.bak · 原始版本" : "首次替换时自动创建";
+
+    public string BackupPillText => HasBackup ? "已创建" : "未创建";
+
+    public PillKind BackupPillKind => HasBackup ? PillKind.Success : PillKind.Neutral;
+
+    public string BackupEmptyText => !HasGame
+        ? "尚未定位游戏目录。定位后此处会显示原始备份的详细信息。"
+        : "尚未创建备份。首次执行替换时，工具会自动将原始 hoi4.exe 备份为 hoi4.exe.bak，且后续替换不会覆盖它。";
+
+    public string BackupSizeText => _snapshot?.BackupExists == true
+        ? $"{FormatSize(_snapshot.BackupSize)}（{_snapshot.BackupSize:N0} 字节）"
+        : "—";
+
+    public string BackupModifiedText => _snapshot is { BackupExists: true, BackupLastWriteTime: DateTime time }
+        ? time.ToString("yyyy-MM-dd HH:mm:ss")
+        : "—";
+
+    public string BackupSha256Full => _snapshot?.BackupExists == true
+        ? _snapshot.BackupSha256 ?? "—"
+        : "—";
+
+    public string SourceValueText
+    {
+        get
+        {
+            if (!_source.IsConfigured)
+            {
+                return "待接入";
+            }
+
+            if (_package is not null)
+            {
+                return _package.DisplayName;
+            }
+
+            return _isSourceResolving ? "解析中…" : "不可用";
+        }
+    }
+
+    public string SourceCardSub
+    {
+        get
+        {
+            if (!_source.IsConfigured)
+            {
+                return "扩展接口已预留";
+            }
+
+            if (_package is null)
+            {
+                return _isSourceResolving ? "正在解析替换源…" : "未返回可用文件";
+            }
+
+            string version = string.IsNullOrWhiteSpace(_package.Version) ? "未知版本" : _package.Version;
+            string size = _package.Size > 0 ? FormatSize(_package.Size) : "大小未知";
+            return $"版本 {version} · {size}";
+        }
+    }
 
     // ================= 执行状态 =================
 
@@ -353,6 +586,17 @@ public sealed class MainViewModel : ObservableObject
         }
 
         await DetectAsync();
+    }
+
+    private async Task RefreshSourceAsync()
+    {
+        if (IsBusy || !_source.IsConfigured)
+        {
+            return;
+        }
+
+        AddLog(LogLevel.Info, "正在检查最新 Release…");
+        await ResolveSourceAsync();
     }
 
     private async Task ResolveSourceAsync()
@@ -571,6 +815,7 @@ public sealed class MainViewModel : ObservableObject
         string target = _gameDirectory;
         ReplacementPackage package = _package;
         string name = string.IsNullOrWhiteSpace(package.Version)
+            || package.DisplayName.Contains(package.Version, StringComparison.OrdinalIgnoreCase)
             ? package.DisplayName
             : $"{package.DisplayName}（{package.Version}）";
 
@@ -761,29 +1006,96 @@ public sealed class MainViewModel : ObservableObject
 
     private void OpenRepository()
     {
+        OpenUrl(RepoUrl, "无法打开浏览器");
+    }
+
+    private void OpenReleasePage()
+    {
+        string? url = _package?.ReleaseUrl;
+        if (string.IsNullOrEmpty(url))
+        {
+            return;
+        }
+
+        OpenUrl(url, "无法打开 Release 页面");
+    }
+
+    private void OpenUrl(string url, string failureLogPrefix)
+    {
         try
         {
-            Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
         catch (Exception ex)
         {
-            AddLog(LogLevel.Warn, $"无法打开浏览器：{ex.Message}");
+            AddLog(LogLevel.Warn, $"{failureLogPrefix}：{ex.Message}");
         }
+    }
+
+    // ================= 页面导航与主题 =================
+
+    private void Navigate(string? key)
+    {
+        ActivePage = key switch
+        {
+            "Files" => AppPage.Files,
+            "Logs" => AppPage.Logs,
+            "About" => AppPage.About,
+            _ => AppPage.Status,
+        };
+    }
+
+    private void ToggleTheme() => SetTheme(IsDarkTheme ? AppTheme.Light : AppTheme.Dark);
+
+    private void SetThemeByKey(string? key)
+    {
+        if (string.Equals(key, nameof(AppTheme.Dark), StringComparison.OrdinalIgnoreCase))
+        {
+            SetTheme(AppTheme.Dark);
+        }
+        else if (string.Equals(key, nameof(AppTheme.Light), StringComparison.OrdinalIgnoreCase))
+        {
+            SetTheme(AppTheme.Light);
+        }
+    }
+
+    private void SetTheme(AppTheme theme)
+    {
+        if (ThemeManager.CurrentTheme == theme)
+        {
+            return;
+        }
+
+        ThemeManager.Apply(theme);
+        _settings.SaveTheme(theme);
+        OnPropertyChanged(nameof(IsDarkTheme));
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(ThemeToggleTooltip));
+        OnPropertyChanged(nameof(ThemeToggleText));
+        AddLog(LogLevel.Info, theme == AppTheme.Dark ? "已切换为深色主题。" : "已切换为浅色主题。");
     }
 
     private void ClearLogs()
     {
         Logs.Clear();
+        RecentLogs.Clear();
         OnPropertyChanged(nameof(HasLogs));
         ClearLogsCommand.RaiseCanExecuteChanged();
     }
 
     private void AddLog(LogLevel level, string message)
     {
-        Logs.Add(new LogEntry(DateTime.Now, level, message));
+        var entry = new LogEntry(DateTime.Now, level, message);
+        Logs.Add(entry);
         while (Logs.Count > MaxLogEntries)
         {
             Logs.RemoveAt(0);
+        }
+
+        RecentLogs.Add(entry);
+        while (RecentLogs.Count > 4)
+        {
+            RecentLogs.RemoveAt(0);
         }
 
         OnPropertyChanged(nameof(HasLogs));
@@ -801,6 +1113,8 @@ public sealed class MainViewModel : ObservableObject
         RestoreCommand.RaiseCanExecuteChanged();
         ClearLogsCommand.RaiseCanExecuteChanged();
         CopyHashCommand.RaiseCanExecuteChanged();
+        RefreshSourceCommand.RaiseCanExecuteChanged();
+        OpenReleaseCommand.RaiseCanExecuteChanged();
     }
 
     // ================= 格式化辅助 =================

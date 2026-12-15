@@ -5,14 +5,14 @@
         xmlns:services="clr-namespace:Hoi4ExeReplacer.Services"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="HOI4 Exe Replacer"
-        Width="1120"
-        Height="744"
-        MinWidth="1000"
-        MinHeight="680"
+        Width="1200"
+        Height="860"
+        MinWidth="1040"
+        MinHeight="720"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         ResizeMode="CanResize"
-        Background="{StaticResource BgBrush}"
+        Background="{DynamicResource BgBrush}"
         Icon="Assets/app.ico"
         FontFamily="{StaticResource UiFont}"
         Language="zh-CN"
@@ -44,7 +44,7 @@
                            Text="{Binding TimeText}"
                            FontFamily="{StaticResource MonoFont}"
                            FontSize="11"
-                           Foreground="{StaticResource TextMutedBrush}"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            VerticalAlignment="Top"
                            Margin="0,2,8,0" />
 
@@ -55,16 +55,16 @@
                          Margin="0,7,8,0">
                     <Ellipse.Style>
                         <Style TargetType="Ellipse">
-                            <Setter Property="Fill" Value="{StaticResource LogInfoBrush}" />
+                            <Setter Property="Fill" Value="{DynamicResource LogInfoBrush}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Level}" Value="Success">
-                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Level}" Value="Warn">
-                                    <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Level}" Value="Error">
-                                    <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                    <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -78,16 +78,16 @@
                            LineHeight="18">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Level}" Value="Success">
-                                    <Setter Property="Foreground" Value="#9BD9AE" />
+                                    <Setter Property="Foreground" Value="{DynamicResource LogSuccessFgBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Level}" Value="Warn">
-                                    <Setter Property="Foreground" Value="#E5BE7A" />
+                                    <Setter Property="Foreground" Value="{DynamicResource LogWarnFgBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Level}" Value="Error">
-                                    <Setter Property="Foreground" Value="#F39397" />
+                                    <Setter Property="Foreground" Value="{DynamicResource LogErrorFgBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -96,573 +96,1207 @@
             </Grid>
         </DataTemplate>
 
+        <!-- 步骤编号 -->
+        <Style x:Key="StepNumber" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,-1,0,0" />
+        </Style>
+
+        <!-- 步骤标题 / 说明 -->
+        <Style x:Key="StepTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+
+        <Style x:Key="StepSub" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- 顶部导航标签激活态触发器在页面内联样式中定义 -->
+
     </Window.Resources>
 
-    <Grid x:Name="RootGrid" Background="{StaticResource BgBrush}" ClipToBounds="True">
-
+    <Grid x:Name="RootGrid" Background="{DynamicResource BgBrush}" ClipToBounds="True">
         <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
+            <RowDefinition Height="64" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="36" />
         </Grid.RowDefinitions>
 
-        <!-- 背景氛围光 -->
-        <Ellipse Width="820"
-                 Height="620"
-                 Margin="-300,-320,0,0"
-                 HorizontalAlignment="Left"
-                 VerticalAlignment="Top"
-                 IsHitTestVisible="False">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#22E8B24A" Offset="0" />
-                    <GradientStop Color="#0BE8B24A" Offset="0.55" />
-                    <GradientStop Color="#00E8B24A" Offset="1" />
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
-        <Ellipse Width="880"
-                 Height="680"
-                 Margin="0,0,-340,-380"
-                 HorizontalAlignment="Right"
-                 VerticalAlignment="Bottom"
-                 IsHitTestVisible="False">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#1C3B82F6" Offset="0" />
-                    <GradientStop Color="#093B82F6" Offset="0.55" />
-                    <GradientStop Color="#003B82F6" Offset="1" />
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
+        <!-- ==================== 顶栏 ==================== -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource SidebarBorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-        <!-- ==================== 标题栏 ==================== -->
-        <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
-                <Viewbox Width="19" Height="19" VerticalAlignment="Center">
-                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconShield}" Stroke="{StaticResource AccentSolidBrush}" />
-                </Viewbox>
-                <TextBlock Text="HOI4 Exe Replacer"
-                           FontSize="13"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource TextPrimaryBrush}"
-                           VerticalAlignment="Center"
-                           Margin="8,0,0,0" />
-                <Border Width="1" Height="12" Background="#27374B" Margin="12,0,12,0" VerticalAlignment="Center" />
-                <TextBlock Text="钢铁雄心 IV 启动器替换工具"
-                           FontSize="12"
-                           Foreground="{StaticResource TextMutedBrush}"
-                           VerticalAlignment="Center" />
-            </StackPanel>
+                <!-- 品牌 -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentButtonBrush}">
+                        <Viewbox Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Style="{StaticResource IconPath}"
+                                  Data="{StaticResource IconShield}"
+                                  Stroke="{DynamicResource TextOnAccentBrush}" />
+                        </Viewbox>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="HOI4 Exe Replacer"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="钢铁雄心 IV 启动器替换工具"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
-                <Button Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="最小化">
-                    <Path Data="{StaticResource IconWinMinimize}"
-                          Stretch="None"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.3"
-                          StrokeStartLineCap="Round"
-                          StrokeEndLineCap="Round" />
-                </Button>
-                <Button Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="最大化 / 还原" Margin="2,0,0,0">
-                    <Path x:Name="MaxIcon"
-                          Data="{StaticResource IconWinMaximize}"
-                          Stretch="None"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.3"
-                          StrokeLineJoin="Round" />
-                </Button>
-                <Button Style="{StaticResource TitleBarCloseButton}" Click="Close_Click" ToolTip="关闭" Margin="2,0,0,0">
-                    <Path Data="{StaticResource IconWinClose}"
-                          Stretch="None"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.3"
-                          StrokeStartLineCap="Round"
-                          StrokeEndLineCap="Round" />
-                </Button>
-            </StackPanel>
-        </Grid>
+                <!-- 页面标签 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="Status" ToolTip="状态总览">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsStatusPage}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentSolidBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconPath}"
+                                      Data="{StaticResource IconActivity}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Viewbox>
+                            <TextBlock Text="状态" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
 
-        <!-- ==================== 主体 ==================== -->
-        <Grid Grid.Row="1" Margin="24,6,24,4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.32*" />
-                <ColumnDefinition Width="20" />
-                <ColumnDefinition Width="1*" />
-            </Grid.ColumnDefinitions>
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="Files" ToolTip="文件信息与校验" Margin="4,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsFilesPage}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentSolidBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconPath}"
+                                      Data="{StaticResource IconFile}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Viewbox>
+                            <TextBlock Text="文件" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
 
-            <!-- ===== 左列：流程 ===== -->
-            <ScrollViewer Grid.Column="0"
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="Logs" ToolTip="运行日志" Margin="4,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLogsPage}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentSolidBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconPath}"
+                                      Data="{StaticResource IconTerminal}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Viewbox>
+                            <TextBlock Text="日志" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding NavigateCommand}" CommandParameter="About" ToolTip="关于与外观" Margin="4,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAboutPage}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentSolidBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                <Path Style="{StaticResource IconPath}"
+                                      Data="{StaticResource IconInfo}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Viewbox>
+                            <TextBlock Text="关于" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- 主题切换 + 窗口按钮 -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Height="34"
+                            Padding="11,0"
+                            FontSize="12"
+                            Command="{Binding ToggleThemeCommand}"
+                            ToolTip="{Binding ThemeToggleTooltip}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="15" Height="15" VerticalAlignment="Center"
+                                     Visibility="{Binding IsDarkTheme, Converter={StaticResource InverseBoolToVis}}">
+                                <Path Style="{StaticResource IconPath}"
+                                      Data="{StaticResource IconMoon}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Viewbox>
+                            <Viewbox Width="15" Height="15" VerticalAlignment="Center"
+                                     Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToVis}}">
+                                <Path Style="{StaticResource IconPath}"
+                                      Data="{StaticResource IconSun}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Viewbox>
+                            <TextBlock Text="{Binding ThemeToggleText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Width="1" Height="18" Background="{DynamicResource DividerBrush}" Margin="12,0,8,0" VerticalAlignment="Center" />
+
+                    <Button Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="最小化">
+                        <Path Data="{StaticResource IconWinMinimize}"
+                              Stretch="None"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.3"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+                    </Button>
+                    <Button Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="最大化 / 还原" Margin="2,0,0,0">
+                        <Path x:Name="MaxIcon"
+                              Data="{StaticResource IconWinMaximize}"
+                              Stretch="None"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.3"
+                              StrokeLineJoin="Round" />
+                    </Button>
+                    <Button Style="{StaticResource TitleBarCloseButton}" Click="Close_Click" ToolTip="关闭" Margin="2,0,0,0">
+                        <Path Data="{StaticResource IconWinClose}"
+                              Stretch="None"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.3"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 页面容器 ==================== -->
+        <Grid Grid.Row="1">
+
+            <!-- ==================== 页面：状态 ==================== -->
+            <ScrollViewer Visibility="{Binding IsStatusPage, Converter={StaticResource BoolToVis}}"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
-                          Focusable="False"
-                          Padding="0,0,8,0">
-                <StackPanel>
+                          Focusable="False">
+                <StackPanel Margin="24,20,24,24">
 
-                    <!-- 标题区 -->
-                    <StackPanel Margin="2,2,2,14">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="4" Height="24" CornerRadius="2" Background="{StaticResource AccentBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="替换启动器"
-                                       FontSize="24"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                       VerticalAlignment="Center"
-                                       Margin="11,0,0,0" />
-                        </StackPanel>
-                        <TextBlock Text="定位游戏目录中的 hoi4.exe，备份原文件，并替换为指定的启动器版本。"
-                                   FontSize="12.5"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   Margin="17,6,0,0"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.36*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                    <!-- 步骤 1：游戏目录 -->
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                        <StackPanel>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Style="{StaticResource StepBadge}">
-                                        <TextBlock Text="1" Style="{StaticResource StepBadgeText}" />
+                        <!-- 左列：游戏目录 + 替换流程 -->
+                        <StackPanel Grid.Column="0">
+
+                            <!-- 游戏目录卡片 -->
+                            <Border Style="{StaticResource Card}" Padding="20,18,20,18">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="54" Height="54" CornerRadius="15" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                                            <Viewbox Width="27" Height="27" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource IconPath}"
+                                                      Data="{StaticResource IconShield}"
+                                                      Stroke="{DynamicResource AccentSolidBrush}" />
+                                            </Viewbox>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="15,0,0,0" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Hearts of Iron IV"
+                                                           FontSize="17"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <Border Style="{StaticResource Chip}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                        Visibility="{Binding HasExe, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding ExeVersionChip}"
+                                                               FontFamily="{StaticResource MonoFont}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </Border>
+                                                <controls:StatusPill Text="{Binding GameStateText}"
+                                                                     Kind="{Binding GameStateKind}"
+                                                                     Margin="8,0,0,0" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding HeroSubtitle}"
+                                                       FontSize="12.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Margin="0,6,0,0"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 路径 -->
+                                    <Border Style="{StaticResource InsetBox}" Margin="0,15,0,0" Padding="12,10,12,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource IconPath}"
+                                                      Data="{StaticResource IconFolder}"
+                                                      Stroke="{DynamicResource AccentSolidBrush}" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding GameDirectoryText}"
+                                                       ToolTip="{Binding GameDirectory}"
+                                                       Margin="10,0,8,0"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                                                        <Setter Property="FontSize" Value="12" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasGame}" Value="False">
+                                                                <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <controls:StatusPill Grid.Column="2"
+                                                                 Text="hoi4.exe"
+                                                                 Kind="Success"
+                                                                 Visibility="{Binding HasExe, Converter={StaticResource BoolToVis}}" />
+                                        </Grid>
                                     </Border>
-                                    <TextBlock Text="游戏目录" Style="{StaticResource CardTitle}" />
-                                </StackPanel>
-                                <controls:StatusPill HorizontalAlignment="Right"
-                                                     Text="{Binding LocatePillText}"
-                                                     Kind="{Binding LocatePillKind}" />
-                            </Grid>
 
-                            <Border Style="{StaticResource InsetBox}" Margin="0,14,0,0" Padding="12,0,12,0" Height="42">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Viewbox Width="16" Height="16" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource IconPath}"
-                                              Data="{StaticResource IconFolder}"
-                                              Stroke="{StaticResource AccentSolidBrush}" />
-                                    </Viewbox>
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding GameDirectoryText}"
-                                               ToolTip="{Binding GameDirectory}"
-                                               Margin="10,0,8,0"
-                                               VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-                                                <Setter Property="FontSize" Value="12" />
-                                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasGame}" Value="False">
-                                                        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-                                                        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <controls:StatusPill Grid.Column="2"
-                                                         Text="hoi4.exe"
-                                                         Kind="Success"
-                                                         Visibility="{Binding HasExe, Converter={StaticResource BoolToVis}}" />
-                                </Grid>
+                                    <!-- 目录操作 -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <Button Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding DetectCommand}"
+                                                ToolTip="通过 Steam 注册表与游戏库配置自动查找游戏目录">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconSearch}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="自动检测" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding BrowseCommand}"
+                                                Margin="8,0,0,0"
+                                                ToolTip="手动选择《Hearts of Iron IV》的游戏根目录">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconFolder}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="选择目录…" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButton}"
+                                                Command="{Binding OpenFolderCommand}"
+                                                Margin="4,0,0,0"
+                                                ToolTip="在资源管理器中打开游戏目录">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="14" Height="14" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconExternal}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="打开文件夹" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
                             </Border>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                <Button Style="{StaticResource SecondaryButton}"
-                                        Command="{Binding DetectCommand}"
-                                        ToolTip="通过 Steam 注册表与游戏库配置自动查找游戏目录">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconSearch}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                        <TextBlock Text="自动检测" Margin="7,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource SecondaryButton}"
-                                        Command="{Binding BrowseCommand}"
-                                        Margin="10,0,0,0"
-                                        ToolTip="手动选择《Hearts of Iron IV》的游戏根目录">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconFolder}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                        <TextBlock Text="选择目录…" Margin="7,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource GhostButton}"
-                                        Command="{Binding OpenFolderCommand}"
-                                        Margin="4,0,0,0"
-                                        ToolTip="在资源管理器中打开游戏目录">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="14" Height="14" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconExternal}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                        <TextBlock Text="打开文件夹" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                            <!-- 执行替换卡片 -->
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                                <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconSwap}"
+                                                          Stroke="{DynamicResource AccentSolidBrush}" />
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Text="执行替换" Style="{StaticResource CardTitle}" />
+                                        </StackPanel>
+                                        <controls:StatusPill HorizontalAlignment="Right"
+                                                             Text="{Binding GameStateText}"
+                                                             Kind="{Binding GameStateKind}" />
+                                    </Grid>
 
-                    <!-- 步骤 2：替换源 -->
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                        <StackPanel>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Style="{StaticResource StepBadge}">
-                                        <TextBlock Text="2" Style="{StaticResource StepBadgeText}" />
-                                    </Border>
-                                    <TextBlock Text="替换源" Style="{StaticResource CardTitle}" />
-                                </StackPanel>
-                                <controls:StatusPill HorizontalAlignment="Right"
-                                                     Text="{Binding SourcePillText}"
-                                                     Kind="{Binding SourcePillKind}" />
-                            </Grid>
+                                    <!-- 三步流程 -->
+                                    <Grid Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
 
-                            <Grid Margin="0,14,0,0">
-                                <Border Background="#0B1017" CornerRadius="10" />
-                                <Rectangle Stroke="#2C3B50"
-                                           StrokeThickness="1"
-                                           StrokeDashArray="4 4"
-                                           RadiusX="10"
-                                           RadiusY="10"
-                                           SnapsToDevicePixels="True" />
-                                <Grid Margin="13,11,13,11">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="38" Height="38" CornerRadius="10" Background="#182230">
-                                        <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconPackage}"
-                                                  Stroke="{StaticResource TextMutedBrush}" />
-                                        </Viewbox>
+                                        <!-- 步骤 1 -->
+                                        <Border Grid.Column="0" Style="{StaticResource InsetBox}" Padding="11,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource ProgressTrackBorderBrush}" />
+                                                            <Setter Property="BorderThickness" Value="1" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding StepLocateDone}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource PillSuccessBgBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource PillSuccessBorderBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <TextBlock Text="1">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource StepNumber}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StepLocateDone}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Viewbox Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Viewbox.Style>
+                                                                <Style TargetType="Viewbox">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StepLocateDone}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Viewbox.Style>
+                                                            <Path Style="{StaticResource IconPath}"
+                                                                  Data="{StaticResource IconCheck}"
+                                                                  Stroke="{DynamicResource SuccessBrush}"
+                                                                  StrokeThickness="2.6" />
+                                                        </Viewbox>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="定位目录" Style="{StaticResource StepTitle}" />
+                                                    <TextBlock Text="{Binding StepLocateText}" Style="{StaticResource StepSub}" ToolTip="{Binding StepLocateText}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- 步骤 2 -->
+                                        <Border Grid.Column="2" Style="{StaticResource InsetBox}" Padding="11,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource ProgressTrackBorderBrush}" />
+                                                            <Setter Property="BorderThickness" Value="1" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding StepSourceDone}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource PillSuccessBgBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource PillSuccessBorderBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <TextBlock Text="2">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource StepNumber}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StepSourceDone}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Viewbox Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Viewbox.Style>
+                                                                <Style TargetType="Viewbox">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StepSourceDone}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Viewbox.Style>
+                                                            <Path Style="{StaticResource IconPath}"
+                                                                  Data="{StaticResource IconCheck}"
+                                                                  Stroke="{DynamicResource SuccessBrush}"
+                                                                  StrokeThickness="2.6" />
+                                                        </Viewbox>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="获取替换文件" Style="{StaticResource StepTitle}" />
+                                                    <TextBlock Text="{Binding StepSourceText}" Style="{StaticResource StepSub}" ToolTip="{Binding StepSourceText}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- 步骤 3 -->
+                                        <Border Grid.Column="4" Style="{StaticResource InsetBox}" Padding="11,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource ProgressTrackBorderBrush}" />
+                                                            <Setter Property="BorderThickness" Value="1" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding StepReplaceDone}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource PillSuccessBgBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource PillSuccessBorderBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <TextBlock Text="3">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource StepNumber}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StepReplaceDone}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Viewbox Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Viewbox.Style>
+                                                                <Style TargetType="Viewbox">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StepReplaceDone}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Viewbox.Style>
+                                                            <Path Style="{StaticResource IconPath}"
+                                                                  Data="{StaticResource IconCheck}"
+                                                                  Stroke="{DynamicResource SuccessBrush}"
+                                                                  StrokeThickness="2.6" />
+                                                        </Viewbox>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="备份并替换" Style="{StaticResource StepTitle}" />
+                                                    <TextBlock Text="{Binding StepReplaceText}" Style="{StaticResource StepSub}" ToolTip="{Binding StepReplaceText}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- 游戏运行警告 -->
+                                    <Border Style="{StaticResource DangerBanner}"
+                                            Margin="0,14,0,0"
+                                            Visibility="{Binding IsGameRunning, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Viewbox Width="14" Height="14" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource IconPath}"
+                                                      Data="{StaticResource IconWarning}"
+                                                      Stroke="{DynamicResource DangerBrush}" />
+                                            </Viewbox>
+                                            <TextBlock Text="检测到 hoi4.exe 正在运行，请先完全退出游戏。"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource DangerSoftFgBrush}"
+                                                       Margin="8,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
                                     </Border>
-                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SourceStatusTitle}"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" />
-                                        <TextBlock Text="{Binding SourceStatusDetail}"
+
+                                    <!-- 进度 -->
+                                    <StackPanel Visibility="{Binding IsProgressVisible, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                                        <Grid>
+                                            <TextBlock Text="{Binding StageText}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,46,0" />
+                                            <TextBlock Text="{Binding ProgressText}"
+                                                       FontSize="12"
+                                                       FontFamily="{StaticResource MonoFont}"
+                                                       Foreground="{DynamicResource AccentSolidBrush}"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <ProgressBar Style="{StaticResource SlimProgressBar}" Value="{Binding ProgressValue, Mode=OneWay}" Margin="0,8,0,0" />
+                                    </StackPanel>
+
+                                    <!-- 操作按钮 -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                        <Button Style="{StaticResource PrimaryButton}"
+                                                Command="{Binding ReplaceCommand}"
+                                                ToolTip="{Binding ReplaceHint}"
+                                                MinWidth="132">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconSwap}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="开始替换" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding RestoreCommand}"
+                                                Margin="10,0,0,0"
+                                                ToolTip="使用 hoi4.exe.bak 还原原始文件">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconRestore}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="还原原版" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButton}"
+                                                Command="{Binding RefreshCommand}"
+                                                Margin="4,0,0,0"
+                                                ToolTip="重新读取 hoi4.exe 的状态与哈希">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconRefresh}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="刷新" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- 提示 -->
+                                    <Grid Margin="2,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="5" Height="5" Fill="{DynamicResource TextMutedBrush}" VerticalAlignment="Top" Margin="0,6,7,0" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ReplaceHint}"
                                                    FontSize="11.5"
-                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap"
-                                                   LineHeight="17"
-                                                   Margin="0,3,0,0" />
-                                    </StackPanel>
-                                </Grid>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 步骤 3：执行替换 -->
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Style="{StaticResource StepBadge}">
-                                        <TextBlock Text="3" Style="{StaticResource StepBadgeText}" />
-                                    </Border>
-                                    <TextBlock Text="执行替换" Style="{StaticResource CardTitle}" />
+                                                   LineHeight="17" />
+                                    </Grid>
                                 </StackPanel>
-                                <controls:StatusPill HorizontalAlignment="Right"
-                                                     Text="{Binding GameStateText}"
-                                                     Kind="{Binding GameStateKind}" />
-                            </Grid>
+                            </Border>
+                        </StackPanel>
 
-                            <!-- 摘要 -->
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="10" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource InsetBox}" Padding="12,9,12,10">
-                                    <StackPanel>
-                                        <TextBlock Text="当前文件" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                        <TextBlock Text="{Binding CurrentFileSummary}"
-                                                   FontSize="12.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                                   Margin="0,3,0,0"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </Border>
-                                <Border Grid.Column="2" Style="{StaticResource InsetBox}" Padding="12,9,12,10">
-                                    <StackPanel>
-                                        <TextBlock Text="原始备份" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                        <TextBlock Text="{Binding BackupSummary}"
-                                                   FontSize="12.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                                   Margin="0,3,0,0"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
+                        <!-- 右列：替换源 + 当前文件 -->
+                        <StackPanel Grid.Column="2">
 
-                            <!-- 游戏运行警告 -->
-                            <Border Visibility="{Binding IsGameRunning, Converter={StaticResource BoolToVis}}"
-                                    Margin="0,12,0,0"
-                                    CornerRadius="9"
-                                    Background="#20F0646A"
-                                    BorderBrush="#55F0646A"
-                                    BorderThickness="1"
-                                    Padding="10,8">
-                                <StackPanel Orientation="Horizontal">
-                                    <Viewbox Width="14" Height="14" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource IconPath}"
-                                              Data="{StaticResource IconWarning}"
-                                              Stroke="{StaticResource DangerBrush}" />
-                                    </Viewbox>
-                                    <TextBlock Text="检测到 hoi4.exe 正在运行，请先完全退出游戏。"
+                            <!-- 替换源卡片 -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                                <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconPackage}"
+                                                          Stroke="{DynamicResource AccentSolidBrush}" />
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Text="替换源" Style="{StaticResource CardTitle}" />
+                                        </StackPanel>
+                                        <controls:StatusPill HorizontalAlignment="Right"
+                                                             Text="{Binding SourcePillText}"
+                                                             Kind="{Binding SourcePillKind}" />
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding SourceStatusTitle}"
+                                               FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Margin="0,14,0,0"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding SourceStatusDetail}"
                                                FontSize="12"
-                                               Foreground="#F6A0A4"
-                                               Margin="8,0,0,0"
-                                               VerticalAlignment="Center" />
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="19"
+                                               Margin="0,4,0,0" />
+
+                                    <!-- 发布包信息 -->
+                                    <Border Style="{StaticResource InsetBox}"
+                                            Margin="0,12,0,0"
+                                            Padding="13,11"
+                                            Visibility="{Binding HasSourcePackage, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding SourceVersionText}"
+                                                           FontSize="22"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentSolidBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding SourceSizeText}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="SHA-256"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding SourceSha256Short}"
+                                                           ToolTip="{Binding SourceSha256Full}"
+                                                           FontFamily="{StaticResource MonoFont}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <Button Style="{StaticResource SecondaryButton}"
+                                                Height="34"
+                                                Padding="13,0"
+                                                FontSize="12"
+                                                Command="{Binding RefreshSourceCommand}"
+                                                ToolTip="重新查询 GitHub 上的最新 Release">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="14" Height="14" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconRefresh}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                                <TextBlock Text="检查更新" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButton}"
+                                                Height="34"
+                                                FontSize="12"
+                                                Command="{Binding OpenReleaseCommand}"
+                                                Margin="6,0,0,0"
+                                                ToolTip="在浏览器中打开该版本的 Release 页面"
+                                                Visibility="{Binding HasReleaseUrl, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Release 页面" VerticalAlignment="Center" />
+                                                <Viewbox Width="12" Height="12" VerticalAlignment="Center" Margin="5,1,0,0">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconExternal}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 
-                            <!-- 进度 -->
-                            <StackPanel Visibility="{Binding IsProgressVisible, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
-                                <Grid>
-                                    <TextBlock Text="{Binding StageText}"
-                                               FontSize="12"
-                                               Foreground="{StaticResource TextSecondaryBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               Margin="0,0,46,0" />
-                                    <TextBlock Text="{Binding ProgressText}"
-                                               FontSize="12"
-                                               FontFamily="{StaticResource MonoFont}"
-                                               Foreground="{StaticResource AccentSolidBrush}"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                                <ProgressBar Style="{StaticResource SlimProgressBar}" Value="{Binding ProgressValue, Mode=OneWay}" Margin="0,8,0,0" />
-                            </StackPanel>
+                            <!-- 当前文件卡片 -->
+                            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                                <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconFile}"
+                                                          Stroke="{DynamicResource AccentSolidBrush}" />
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Text="当前文件" Style="{StaticResource CardTitle}" />
+                                        </StackPanel>
+                                        <controls:StatusPill HorizontalAlignment="Right"
+                                                             Text="{Binding GameStateText}"
+                                                             Kind="{Binding GameStateKind}" />
+                                    </Grid>
 
-                            <!-- 操作按钮 -->
-                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                                <Button Style="{StaticResource PrimaryButton}"
-                                        Command="{Binding ReplaceCommand}"
-                                        ToolTip="{Binding ReplaceHint}"
-                                        MinWidth="126">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconSwap}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                        <TextBlock Text="开始替换" Margin="7,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource SecondaryButton}"
-                                        Command="{Binding RestoreCommand}"
-                                        Margin="10,0,0,0"
-                                        ToolTip="使用 hoi4.exe.bak 还原原始文件">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconRestore}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                        <TextBlock Text="还原原版" Margin="7,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource GhostButton}"
-                                        Command="{Binding RefreshCommand}"
-                                        Margin="4,0,0,0"
-                                        ToolTip="重新读取 hoi4.exe 的状态与哈希">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconRefresh}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                        <TextBlock Text="刷新" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
+                                    <!-- 未定位占位 -->
+                                    <Border Style="{StaticResource InsetBox}"
+                                            Margin="0,14,0,0"
+                                            Padding="13,12"
+                                            Visibility="{Binding HasGame, Converter={StaticResource InverseBoolToVis}}">
+                                        <TextBlock Text="尚未定位游戏目录。定位后此处会显示 hoi4.exe 的大小、版本、修改时间与 SHA-256。"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="19" />
+                                    </Border>
 
-                            <!-- 提示 -->
-                            <Grid Margin="2,11,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Ellipse Width="5" Height="5" Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,1,7,0" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding ReplaceHint}"
-                                           FontSize="11.5"
-                                           Foreground="{StaticResource TextMutedBrush}"
-                                           TextWrapping="Wrap"
-                                           LineHeight="17" />
+                                    <!-- 已定位 -->
+                                    <StackPanel Visibility="{Binding HasGame, Converter={StaticResource BoolToVis}}">
+                                        <Grid Margin="0,14,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource IconTileBrush}">
+                                                <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconFile}"
+                                                          Stroke="{DynamicResource AccentSolidBrush}" />
+                                                </Viewbox>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="hoi4.exe"
+                                                           FontSize="14.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding GameDirectory}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding GameDirectory}"
+                                                           Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,12,0,10" />
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="文件大小" Style="{StaticResource MetaLabel}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ExeSizeText}" Style="{StaticResource MetaValue}" />
+                                        </Grid>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="文件版本" Style="{StaticResource MetaLabel}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ExeVersionText}" Style="{StaticResource MetaValue}" />
+                                        </Grid>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="修改时间" Style="{StaticResource MetaLabel}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ExeModifiedText}" Style="{StaticResource MetaValue}" />
+                                        </Grid>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="SHA-256" Style="{StaticResource MetaLabel}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding ExeSha256Short}"
+                                                       ToolTip="{Binding ExeSha256Full}"
+                                                       FontFamily="{StaticResource MonoFont}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       VerticalAlignment="Top" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="原始备份" Style="{StaticResource MetaLabel}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding BackupDetailText}" Style="{StaticResource MetaValue}" />
+                                        </Grid>
+
+                                        <Button Style="{StaticResource LinkButton}"
+                                                Command="{Binding NavigateCommand}"
+                                                CommandParameter="Files"
+                                                HorizontalAlignment="Left"
+                                                Margin="-7,10,0,-3"
+                                                ToolTip="打开文件页面查看完整 SHA-256 与备份信息">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="查看完整信息" VerticalAlignment="Center" />
+                                                <Viewbox Width="11" Height="11" VerticalAlignment="Center" Margin="3,0,0,0">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconChevronRight}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 最近日志 -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="17" Height="17" VerticalAlignment="Center">
+                                        <Path Style="{StaticResource IconPath}"
+                                              Data="{StaticResource IconTerminal}"
+                                              Stroke="{DynamicResource TextSecondaryBrush}" />
+                                    </Viewbox>
+                                    <TextBlock Text="最近日志" Style="{StaticResource CardTitle}" />
+                                </StackPanel>
+                                <Button Style="{StaticResource LinkButton}"
+                                        Command="{Binding NavigateCommand}"
+                                        CommandParameter="Logs"
+                                        HorizontalAlignment="Right"
+                                        ToolTip="打开完整日志页面">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="查看全部" VerticalAlignment="Center" />
+                                        <Viewbox Width="11" Height="11" VerticalAlignment="Center" Margin="3,0,0,0">
+                                            <Path Style="{StaticResource IconPath}"
+                                                  Data="{StaticResource IconChevronRight}"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Viewbox>
+                                    </StackPanel>
+                                </Button>
                             </Grid>
+
+                            <Border Style="{StaticResource InsetBox}" Margin="0,12,0,0" Padding="13,11,12,6">
+                                <Grid>
+                                    <ItemsControl ItemsSource="{Binding RecentLogs}" ItemTemplate="{StaticResource LogItemTemplate}" />
+                                    <TextBlock Text="暂无日志"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,10,0,10"
+                                               Visibility="{Binding HasLogs, Converter={StaticResource InverseBoolToVis}}" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </Border>
 
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- ===== 右列：文件信息 + 日志 ===== -->
-            <Grid Grid.Column="2">
+            <!-- ==================== 页面：文件 ==================== -->
+            <ScrollViewer Visibility="{Binding IsFilesPage, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False">
+                <StackPanel Margin="24,20,24,24">
+                    <TextBlock Text="文件信息" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="只读检测结果：当前 hoi4.exe 与原始备份的详细信息。" Style="{StaticResource PageSubtitle}" Margin="0,5,0,16" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 当前文件 -->
+                        <Border Grid.Column="0" Style="{StaticResource Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource IconTile}">
+                                            <Viewbox Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource IconPath}"
+                                                      Data="{StaticResource IconFile}"
+                                                      Stroke="{DynamicResource AccentSolidBrush}" />
+                                            </Viewbox>
+                                        </Border>
+                                        <TextBlock Text="当前文件 hoi4.exe" Style="{StaticResource CardTitle}" />
+                                    </StackPanel>
+                                    <controls:StatusPill HorizontalAlignment="Right"
+                                                         Text="{Binding GameStateText}"
+                                                         Kind="{Binding GameStateKind}" />
+                                </Grid>
+
+                                <!-- 未定位占位 -->
+                                <StackPanel Visibility="{Binding HasGame, Converter={StaticResource InverseBoolToVis}}"
+                                            HorizontalAlignment="Center"
+                                            Margin="0,26,0,22">
+                                    <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource InsetBrush}" HorizontalAlignment="Center">
+                                        <Viewbox Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Path Style="{StaticResource IconPath}"
+                                                  Data="{StaticResource IconFile}"
+                                                  Stroke="{DynamicResource TextMutedBrush}" />
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Text="等待定位游戏目录"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,12,0,0" />
+                                    <TextBlock Text="定位后显示 hoi4.exe 的版本、大小与哈希"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- 已定位 -->
+                                <StackPanel Visibility="{Binding HasGame, Converter={StaticResource BoolToVis}}">
+                                    <Grid Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource IconTileBrush}">
+                                            <Viewbox Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource IconPath}"
+                                                      Data="{StaticResource IconFile}"
+                                                      Stroke="{DynamicResource AccentSolidBrush}" />
+                                            </Viewbox>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="hoi4.exe"
+                                                       FontSize="15"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding GameDirectory}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding GameDirectory}"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,14,0,14" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="文件大小" Style="{StaticResource MetaLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ExeSizeText}" Style="{StaticResource MetaValue}" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="文件版本" Style="{StaticResource MetaLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ExeVersionText}" Style="{StaticResource MetaValue}" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="修改时间" Style="{StaticResource MetaLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ExeModifiedText}" Style="{StaticResource MetaValue}" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="原始备份" Style="{StaticResource MetaLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding BackupDetailText}" Style="{StaticResource MetaValue}" />
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="SHA-256" Style="{StaticResource MetaLabel}" Margin="0,1,0,0" />
+                                        <Grid Grid.Column="1">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding ExeSha256Full}"
+                                                       FontFamily="{StaticResource MonoFont}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextWrapping="Wrap"
+                                                       LineHeight="18"
+                                                       Margin="0,0,8,0" />
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource IconButton}"
+                                                    Command="{Binding CopyHashCommand}"
+                                                    ToolTip="复制完整 SHA-256"
+                                                    VerticalAlignment="Top"
+                                                    Margin="0,-3,0,0">
+                                                <Viewbox Width="14" Height="14">
+                                                    <Path Style="{StaticResource IconPath}"
+                                                          Data="{StaticResource IconCopy}"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                </Viewbox>
+                                            </Button>
+                                        </Grid>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 原始备份 -->
+                        <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource IconTile}">
+                                            <Viewbox Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource IconPath}"
+                                                      Data="{StaticResource IconRestore}"
+                                                      Stroke="{DynamicResource AccentSolidBrush}" />
+                                            </Viewbox>
+                                        </Border>
+                                        <TextBlock Text="原始备份 hoi4.exe.bak" Style="{StaticResource CardTitle}" />
+                                    </StackPanel>
+                                    <controls:StatusPill HorizontalAlignment="Right"
+                                                         Text="{Binding BackupPillText}"
+                                                         Kind="{Binding BackupPillKind}" />
+                                </Grid>
+
+                                <!-- 无备份说明 -->
+                                <Border Style="{StaticResource InsetBox}"
+                                        Margin="0,14,0,0"
+                                        Padding="14,13"
+                                        Visibility="{Binding HasBackup, Converter={StaticResource InverseBoolToVis}}">
+                                    <TextBlock Text="{Binding BackupEmptyText}"
+                                               FontSize="12.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="20" />
+                                </Border>
+
+                                <!-- 备份详情 -->
+                                <StackPanel Margin="0,14,0,0" Visibility="{Binding HasBackup, Converter={StaticResource BoolToVis}}">
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="文件大小" Style="{StaticResource MetaLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding BackupSizeText}" Style="{StaticResource MetaValue}" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="修改时间" Style="{StaticResource MetaLabel}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding BackupModifiedText}" Style="{StaticResource MetaValue}" />
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="82" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="SHA-256" Style="{StaticResource MetaLabel}" Margin="0,1,0,0" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding BackupSha256Full}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="18" />
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== 页面：日志 ==================== -->
+            <Grid Visibility="{Binding IsLogsPage, Converter={StaticResource BoolToVis}}" Margin="24,20,24,24">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="14" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- 文件信息 -->
-                <Border Grid.Row="0" Style="{StaticResource Card}">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="文件信息" Style="{StaticResource CardTitle}" Margin="0" />
-                            <TextBlock Text="只读检测"
-                                       FontSize="11"
-                                       Foreground="{StaticResource TextMutedBrush}"
-                                       HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" />
-                        </Grid>
+                <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                    <TextBlock Text="运行日志" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="记录目录检测、替换与还原的完整过程，最多保留最近 300 条。" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
 
-                        <!-- 未定位占位 -->
-                        <StackPanel Visibility="{Binding HasGame, Converter={StaticResource InverseBoolToVis}}"
-                                    HorizontalAlignment="Center"
-                                    Margin="0,30,0,28">
-                            <Border Width="46" Height="46" CornerRadius="12" Background="#151E2A" HorizontalAlignment="Center">
-                                <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource IconPath}"
-                                          Data="{StaticResource IconFile}"
-                                          Stroke="{StaticResource TextMutedBrush}" />
-                                </Viewbox>
-                            </Border>
-                            <TextBlock Text="等待定位游戏目录"
-                                       FontSize="12.5"
-                                       Foreground="{StaticResource TextSecondaryBrush}"
-                                       HorizontalAlignment="Center"
-                                       Margin="0,12,0,0" />
-                            <TextBlock Text="定位后显示 hoi4.exe 的版本、大小与哈希"
-                                       FontSize="11.5"
-                                       Foreground="{StaticResource TextMutedBrush}"
-                                       HorizontalAlignment="Center"
-                                       Margin="0,4,0,0" />
-                        </StackPanel>
-
-                        <!-- 已定位 -->
-                        <StackPanel Visibility="{Binding HasGame, Converter={StaticResource BoolToVis}}">
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="42" Height="42" CornerRadius="11" Background="#1B2533">
-                                    <Viewbox Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Path Style="{StaticResource IconPath}"
-                                              Data="{StaticResource IconFile}"
-                                              Stroke="{StaticResource AccentSolidBrush}" />
-                                    </Viewbox>
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
-                                    <TextBlock Text="hoi4.exe"
-                                               FontSize="15"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}" />
-                                    <TextBlock Text="{Binding GameDirectory}"
-                                               FontSize="11"
-                                               Foreground="{StaticResource TextMutedBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               ToolTip="{Binding GameDirectory}"
-                                               Margin="0,2,0,0" />
-                                </StackPanel>
-                                <controls:StatusPill Grid.Column="2"
-                                                     Text="{Binding GameStateText}"
-                                                     Kind="{Binding GameStateKind}"
-                                                     VerticalAlignment="Center" />
-                            </Grid>
-
-                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,14,0,10" />
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="68" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="27" />
-                                    <RowDefinition Height="27" />
-                                    <RowDefinition Height="27" />
-                                    <RowDefinition Height="27" />
-                                    <RowDefinition Height="27" />
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="文件大小" Style="{StaticResource MetaLabel}" />
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ExeSizeText}" Style="{StaticResource MetaValue}" />
-
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="文件版本" Style="{StaticResource MetaLabel}" />
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ExeVersionText}" Style="{StaticResource MetaValue}" />
-
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="修改时间" Style="{StaticResource MetaLabel}" />
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ExeModifiedText}" Style="{StaticResource MetaValue}" />
-
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="SHA-256" Style="{StaticResource MetaLabel}" />
-                                <Grid Grid.Row="3" Grid.Column="1">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding ExeSha256Short}"
-                                               ToolTip="{Binding ExeSha256Full}"
-                                               FontFamily="{StaticResource MonoFont}"
-                                               FontSize="12"
-                                               Foreground="{StaticResource TextPrimaryBrush}"
-                                               VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <Button Grid.Column="1"
-                                            Style="{StaticResource IconButton}"
-                                            Command="{Binding CopyHashCommand}"
-                                            ToolTip="复制完整 SHA-256"
-                                            Margin="4,0,0,0">
-                                        <Viewbox Width="14" Height="14">
-                                            <Path Style="{StaticResource IconPath}"
-                                                  Data="{StaticResource IconCopy}"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                        </Viewbox>
-                                    </Button>
-                                </Grid>
-
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="原始备份" Style="{StaticResource MetaLabel}" />
-                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding BackupDetailText}" Style="{StaticResource MetaValue}" />
-                            </Grid>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- 运行日志 -->
-                <Border Grid.Row="2" Style="{StaticResource Card}">
+                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="18,16,18,16">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <Grid>
+                        <Grid Grid.Row="0">
                             <StackPanel Orientation="Horizontal">
-                                <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+                                <Viewbox Width="17" Height="17" VerticalAlignment="Center">
                                     <Path Style="{StaticResource IconPath}"
                                           Data="{StaticResource IconTerminal}"
-                                          Stroke="{StaticResource TextSecondaryBrush}" />
+                                          Stroke="{DynamicResource TextSecondaryBrush}" />
                                 </Viewbox>
-                                <TextBlock Text="运行日志" Style="{StaticResource CardTitle}" Margin="8,0,0,0" />
+                                <TextBlock Text="全部日志" Style="{StaticResource CardTitle}" />
                             </StackPanel>
                             <Button Style="{StaticResource LinkButton}"
                                     Command="{Binding ClearLogsCommand}"
@@ -679,18 +1313,18 @@
                             </Button>
                         </Grid>
 
-                        <Border Grid.Row="1" Style="{StaticResource InsetBox}" Margin="0,12,0,0" Padding="12,11,4,10">
+                        <Border Grid.Row="1" Style="{StaticResource InsetBox}" Margin="0,12,0,0" Padding="13,12,5,8">
                             <Grid>
                                 <ScrollViewer x:Name="LogScroll"
                                               VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled"
                                               Focusable="False"
-                                              Padding="0,0,6,0">
+                                              Padding="0,0,7,0">
                                     <ItemsControl ItemsSource="{Binding Logs}" ItemTemplate="{StaticResource LogItemTemplate}" />
                                 </ScrollViewer>
                                 <TextBlock Text="暂无日志"
                                            FontSize="12"
-                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Foreground="{DynamicResource TextMutedBrush}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Visibility="{Binding HasLogs, Converter={StaticResource InverseBoolToVis}}" />
@@ -699,33 +1333,184 @@
                     </Grid>
                 </Border>
             </Grid>
-        </Grid>
 
-        <!-- ==================== 页脚 ==================== -->
-        <Grid Grid.Row="2" Margin="26,0,18,0">
-            <TextBlock Text="非官方工具 · 与 Paradox Interactive 无关 · GPL-3.0"
-                       FontSize="11"
-                       Foreground="{StaticResource TextMutedBrush}"
-                       VerticalAlignment="Center" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <TextBlock Text="v0.1.0"
-                           FontSize="11"
-                           Foreground="{StaticResource TextMutedBrush}"
-                           VerticalAlignment="Center" />
-                <Border Width="1" Height="10" Background="#27374B" Margin="10,0,4,0" VerticalAlignment="Center" />
-                <Button Style="{StaticResource LinkButton}"
-                        Command="{Binding OpenRepoCommand}"
-                        ToolTip="在浏览器中打开 GitHub 仓库">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="GitHub 仓库" VerticalAlignment="Center" />
-                        <Viewbox Width="11" Height="11" VerticalAlignment="Center" Margin="4,1,0,0">
-                            <Path Style="{StaticResource IconPath}"
-                                  Data="{StaticResource IconExternal}"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                        </Viewbox>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
+            <!-- ==================== 页面：关于 ==================== -->
+            <ScrollViewer Visibility="{Binding IsAboutPage, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False">
+                <StackPanel Margin="24,20,24,24">
+                    <TextBlock Text="关于" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="工具信息、外观设置与免责声明。" Style="{StaticResource PageSubtitle}" Margin="0,5,0,16" />
+
+                    <!-- 品牌卡片 -->
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="18" Background="{DynamicResource AccentButtonBrush}" VerticalAlignment="Top">
+                                <Viewbox Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Style="{StaticResource IconPath}"
+                                          Data="{StaticResource IconShield}"
+                                          Stroke="{DynamicResource TextOnAccentBrush}" />
+                                </Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0">
+                                <TextBlock Text="HOI4 Exe Replacer"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Border Style="{StaticResource Chip}">
+                                        <TextBlock Text="v0.1.0" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Border>
+                                    <Border Style="{StaticResource Chip}" Margin="8,0,0,0">
+                                        <TextBlock Text="GPL-3.0" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Border>
+                                    <Border Style="{StaticResource Chip}" Margin="8,0,0,0">
+                                        <TextBlock Text="Windows · .NET 8 · WPF" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="自动定位《Hearts of Iron IV》游戏目录中的 hoi4.exe，从 GitHub 仓库 starlight196/HOI4 获取最新 Release 作为替换文件，自动备份原始版本并支持随时还原。"
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="20"
+                                           Margin="0,12,0,0" />
+                                <Button Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding OpenRepoCommand}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,14,0,0"
+                                        ToolTip="在浏览器中打开 GitHub 仓库">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                            <Path Style="{StaticResource IconPath}"
+                                                  Data="{StaticResource IconExternal}"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Viewbox>
+                                        <TextBlock Text="GitHub 仓库" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 外观 -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                    <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path Style="{StaticResource IconPath}"
+                                              Data="{StaticResource IconPalette}"
+                                              Stroke="{DynamicResource AccentSolidBrush}" />
+                                    </Viewbox>
+                                </Border>
+                                <TextBlock Text="外观" Style="{StaticResource CardTitle}" />
+                            </StackPanel>
+
+                            <TextBlock Text="主题模式"
+                                       FontSize="12.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Margin="0,16,0,8" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0" Command="{Binding SetThemeCommand}" CommandParameter="Light" ToolTip="使用浅色主题">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource OptionButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsLightTheme}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentSolidBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                            <Path Style="{StaticResource IconPath}"
+                                                  Data="{StaticResource IconSun}"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Viewbox>
+                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="浅色" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="明亮清爽的日间界面" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Column="2" Command="{Binding SetThemeCommand}" CommandParameter="Dark" ToolTip="使用深色主题">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource OptionButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentSolidBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                            <Path Style="{StaticResource IconPath}"
+                                                  Data="{StaticResource IconMoon}"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Viewbox>
+                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="深色" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="低亮度护眼的夜间界面" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="主题选择会自动保存，下次启动时继续使用；也可以随时点击顶栏右侧的按钮快速切换。"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 免责声明 -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                    <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path Style="{StaticResource IconPath}"
+                                              Data="{StaticResource IconInfo}"
+                                              Stroke="{DynamicResource AccentSolidBrush}" />
+                                    </Viewbox>
+                                </Border>
+                                <TextBlock Text="免责声明" Style="{StaticResource CardTitle}" />
+                            </StackPanel>
+                            <TextBlock FontSize="12.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="21"
+                                       Margin="0,14,0,0">
+                                <Run Text="本工具为非官方开源项目，与 Paradox Interactive 及《Hearts of Iron IV》开发团队无关，也不代表其立场。" />
+                                <LineBreak />
+                                <Run Text="替换文件来自第三方 GitHub 仓库 starlight196/HOI4 的最新 Release，本工具仅负责下载、校验并写入本机游戏目录，不托管任何替换文件；请自行确认替换文件来源合法合规。" />
+                                <LineBreak />
+                                <Run Text="项目采用 GPL-3.0 许可证开源，源代码托管于 GitHub。" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
         </Grid>
     </Grid>
 </Window>

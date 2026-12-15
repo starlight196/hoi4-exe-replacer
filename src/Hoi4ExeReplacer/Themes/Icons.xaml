@@ -67,4 +67,22 @@
     <!-- 右箭头 -->
     <Geometry x:Key="IconChevronRight">M9 5 L16 12 L9 19</Geometry>
 
+    <!-- 对勾 -->
+    <Geometry x:Key="IconCheck">M5 12.5 L10 17.5 L19 7.5</Geometry>
+
+    <!-- 状态 / 活动曲线 -->
+    <Geometry x:Key="IconActivity">M3 12 H6.5 L9.5 5 L14 19 L16.8 12 H21</Geometry>
+
+    <!-- 侧边栏 -->
+    <Geometry x:Key="IconSidebar">M4.5 4.5 H19.5 A1.5 1.5 0 0 1 21 6 V18 A1.5 1.5 0 0 1 19.5 19.5 H4.5 A1.5 1.5 0 0 1 3 18 V6 A1.5 1.5 0 0 1 4.5 4.5 Z M9 4.5 V19.5</Geometry>
+
+    <!-- 太阳（浅色主题） -->
+    <Geometry x:Key="IconSun">M12 8 A4 4 0 1 0 12 16 A4 4 0 1 0 12 8 Z M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5.3 5.3 L6.7 6.7 M17.3 17.3 L18.7 18.7 M18.7 5.3 L17.3 6.7 M6.7 17.3 L5.3 18.7</Geometry>
+
+    <!-- 月亮（深色主题） -->
+    <Geometry x:Key="IconMoon">M20.2 14.6 A8.6 8.6 0 1 1 9.4 3.8 A6.9 6.9 0 0 0 20.2 14.6 Z</Geometry>
+
+    <!-- 外观 / 调色盘 -->
+    <Geometry x:Key="IconPalette">M12 3 A9 9 0 1 0 12 21 A2.2 2.2 0 0 0 12 16.6 A2 2 0 0 1 12 12.6 H16.5 A4.5 4.5 0 0 0 21 8.1 C21 5.2 17 3 12 3 Z M7.6 11.6 V11.7 M10.2 7.6 V7.7 M14.6 7.6 V7.7</Geometry>
+
 </ResourceDictionary>

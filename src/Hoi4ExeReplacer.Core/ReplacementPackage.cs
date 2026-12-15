@@ -20,6 +20,9 @@ public sealed record ReplacementPackage
     /// <summary>替换文件的 SHA-256（十六进制，可选）；提供后会在写入前严格校验。</summary>
     public string? Sha256 { get; init; }
 
+    /// <summary>替换文件对应的发布页面地址（可选），用于在界面中跳转查看。</summary>
+    public string? ReleaseUrl { get; init; }
+
     /// <summary>
     /// 打开替换文件的内容流。由替换源实现负责获取文件（内嵌资源、本地文件、网络下载等）。
     /// 返回的流由替换引擎负责释放。

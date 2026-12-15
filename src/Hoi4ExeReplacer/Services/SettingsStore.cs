@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Hoi4ExeReplacer.Services;
 
 /// <summary>
-/// 简单的 JSON 设置存储，记录上次使用的游戏目录。
+/// 简单的 JSON 设置存储，记录上次使用的游戏目录与主题偏好。
 /// 默认保存在 %AppData%\Hoi4ExeReplacer\settings.json，
 /// 可通过环境变量 HOI4REPLACER_DATA_DIR 重定向（便携使用或测试）。
 /// </summary>
@@ -30,25 +30,48 @@ public sealed class SettingsStore
 
     public string SettingsPath => _settingsPath;
 
-    public string? LoadLastGameDirectory()
+    public string? LoadLastGameDirectory() => Read().LastGameDirectory;
+
+    public void SaveLastGameDirectory(string? gameDirectory)
+    {
+        AppSettings settings = Read();
+        settings.LastGameDirectory = gameDirectory;
+        Write(settings);
+    }
+
+    public AppTheme LoadTheme()
+    {
+        string? theme = Read().Theme;
+        return string.Equals(theme, nameof(AppTheme.Dark), StringComparison.OrdinalIgnoreCase)
+            ? AppTheme.Dark
+            : AppTheme.Light;
+    }
+
+    public void SaveTheme(AppTheme theme)
+    {
+        AppSettings settings = Read();
+        settings.Theme = theme.ToString();
+        Write(settings);
+    }
+
+    private AppSettings Read()
     {
         try
         {
             if (!File.Exists(_settingsPath))
             {
-                return null;
+                return new AppSettings();
             }
 
-            AppSettings? settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsPath), JsonOptions);
-            return settings?.LastGameDirectory;
+            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsPath), JsonOptions) ?? new AppSettings();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            return null;
+            return new AppSettings();
         }
     }
 
-    public void SaveLastGameDirectory(string? gameDirectory)
+    private void Write(AppSettings settings)
     {
         try
         {
@@ -58,7 +81,6 @@ public sealed class SettingsStore
                 Directory.CreateDirectory(directory);
             }
 
-            var settings = new AppSettings { LastGameDirectory = gameDirectory };
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, JsonOptions));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -70,5 +92,6 @@ public sealed class SettingsStore
     private sealed class AppSettings
     {
         public string? LastGameDirectory { get; set; }
+        public string? Theme { get; set; }
     }
 }

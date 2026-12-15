@@ -5,7 +5,7 @@ using Hoi4ExeReplacer.Services;
 namespace Hoi4ExeReplacer.Views;
 
 /// <summary>
-/// 应用内深色风格的确认弹窗。
+/// 应用内确认弹窗（跟随当前浅色 / 深色主题）。
 /// </summary>
 public partial class ConfirmDialog : Window
 {
