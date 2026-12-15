@@ -23,6 +23,7 @@ node_modules/
 .vs/
 .vscode/
 .idea/
+.workbuddy-ai/
 *.user
 Thumbs.db
 desktop.ini
